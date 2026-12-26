@@ -34,6 +34,7 @@ for p in liquidnix-continuity liquidnix-airdrop; do [ ! -f "$from/shell/target/r
 install -Dm644 "$here/liquidnix-mimeapps.list" "$to/usr/share/applications/liquidnix-mimeapps.list"
 for f in LiquidNix LiquidNix-dark; do install -Dm644 "$here/themes/$f.css" "$to/usr/share/themes/$f/gtk-3.0/gtk.css"; done
 install -Dm644 "$here/liquidnix-portals.conf" "$to/usr/share/xdg-desktop-portal/liquidnix-portals.conf"
+install -Dm755 "$here/own-config" "$to/usr/share/liquidnix/session/own-config"
 # The login screen. Only the files: which program asks for the password is decided elsewhere, with a way back
 install -Dm755 "$from/login/liquidnix-greeter" "$to/usr/bin/liquidnix-greeter"
 install -Dm755 "$from/login/build/liquidnix-hold" "$to/usr/lib/liquidnix/liquidnix-hold"

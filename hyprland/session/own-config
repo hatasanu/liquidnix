@@ -1,0 +1,15 @@
+#!/bin/sh
+# Run as the session starts. XDG reads the user's folder before the system's, whichever desktop a file is named for:
+# another setup's ~/.config/xdg-desktop-portal/<desktop>-portals.conf (Omarchy's: FileChooser=folio) and
+# ~/.config/mimeapps.list (Omarchy's: inode/directory=folio.desktop) beat our files in /usr/share. Our own copies in the
+# user's folder come first in our session only (XDG_CURRENT_DESKTOP=LiquidNix:...), and nowhere else. Made once, only
+# when such a file is there, and never changed after: what the person writes into them stays theirs.
+c=${XDG_CONFIG_HOME:-$HOME/.config}
+p=$c/xdg-desktop-portal
+if [ ! -e "$p/liquidnix-portals.conf" ] && [ -n "$(find "$p" -maxdepth 1 -name '*portals.conf' 2> /dev/null)" ]; then
+    cp /usr/share/xdg-desktop-portal/liquidnix-portals.conf "$p/liquidnix-portals.conf"
+fi
+if [ ! -e "$c/liquidnix-mimeapps.list" ] && grep -q '^inode/directory=' "$c/mimeapps.list" 2> /dev/null; then
+    cp /usr/share/applications/liquidnix-mimeapps.list "$c/liquidnix-mimeapps.list"
+fi
+exit 0

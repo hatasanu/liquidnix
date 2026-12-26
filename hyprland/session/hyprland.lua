@@ -67,7 +67,7 @@ hl.on("hyprland.start", function()
     -- Hyprland gives systemd its variables by itself, but doesn't wait for that. Our services need them.
     -- "daemon-reload" makes the services of the Login Items again, for one that was added since this user first logged in.
     -- If the last Hyprland crashed, its session is still up and has the old variables, so it is ended first.
-    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE PATH DCONF_PROFILE QT_QPA_PLATFORMTHEME; systemctl --user stop liquidnix-session.target 'liquidnix-*.service'; systemctl --user reset-failed 'liquidnix-*'; systemctl --user daemon-reload; systemctl --user start liquidnix-session.target; liquidnix-shell reopen")
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE PATH DCONF_PROFILE QT_QPA_PLATFORMTHEME; systemctl --user stop liquidnix-session.target 'liquidnix-*.service'; systemctl --user reset-failed 'liquidnix-*'; systemctl --user daemon-reload; /usr/share/liquidnix/session/own-config; systemctl --user start liquidnix-session.target; liquidnix-shell reopen")
 end)
 
 read(mine .. "hyprland.lua")
