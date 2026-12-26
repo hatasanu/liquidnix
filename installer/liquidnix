@@ -99,6 +99,9 @@ login_now() {
     sed '/^$/d' <<< "$all"
 }
 installed() { pacman -Qq "$1" > /dev/null 2>&1; }
+# Omarchy upgrades the whole system only through `omarchy update` (its pacman hook stops a direct -Syu). There the
+# packages come from the package lists as they are, never a partial upgrade: no -y, no -u
+on_omarchy() { [[ $(. /etc/os-release; echo "${ID:-}") == omarchy ]] || installed omarchy; }
 missing() { pacman -T "$@" 2> /dev/null || true; }
 list() { sed -n "/^\[$1\]/,/^\[/{/^\[/d;s/ *#.*//;/^$/d;p}" "$data/packages"; }
 virtual() { systemd-detect-virt -q --vm || systemd-detect-virt -q --container; }
@@ -323,7 +326,8 @@ show() {
     local there; there=$(dots_there | tr '\n' ' ')
     [[ -z $there ]] || note "your setup in ~/.config stays, and stays a choice at login. LiquidNix neither reads nor changes: $there"
     mapfile -t new < <(missing $(wanted) | sort -u)
-    if [[ ${#new[@]} -gt 0 ]]; then note "packages: a full update of Arch, and these ${#new[@]}: ${new[*]}"; else note "packages: a full update of Arch, nothing else is missing"; fi
+    local full="a full update of Arch"; ! on_omarchy || full="no update of the system (Omarchy does that: omarchy update)"
+    if [[ ${#new[@]} -gt 0 ]]; then note "packages: $full, and these ${#new[@]}: ${new[*]}"; else note "packages: $full, nothing else is missing"; fi
     if [[ -n $package ]]; then note "LiquidNix: $(basename "$package")"; else note "LiquidNix is built from $(basename "$from"). That takes some minutes"; fi
     if [[ $login == keep ]]; then note "login screen: ${managers_found//$'\n'/, } stays"
     elif [[ -n $managers_found ]]; then note "login screen: ours from the next start on. ${managers_found//$'\n'/, } stays installed"
@@ -373,7 +377,11 @@ packages() {
     mapfile -t new < <(missing $(wanted) | sort -u)
     # One line for all, before they come: a run that is cut off in the middle has to know them too
     for p in ${new[@]+"${new[@]}"}; do remember package "$p" none installed; done
-    change "updating Arch${new[*]:+ and installing ${#new[@]} packages}" root pacman -Syu --noconfirm --needed ${new[@]+"${new[@]}"}
+    if on_omarchy; then
+        [[ ${#new[@]} == 0 ]] || change "installing ${#new[@]} packages" root pacman -S --noconfirm --needed "${new[@]}"
+    else
+        change "updating Arch${new[*]:+ and installing ${#new[@]} packages}" root pacman -Syu --noconfirm --needed ${new[@]+"${new[@]}"}
+    fi
     # Removed together with LiquidNix then, unless something else needs them
     local own; own=$(missing_apps_all)
     mapfile -t new < <(for p in ${new[@]+"${new[@]}"}; do grep -qxF "$p" <<< "$own" || echo "$p"; done)
@@ -424,7 +432,9 @@ services() {
     [[ -n $network_found ]] || switch_on NetworkManager.service
     [[ -z $(other_network) || $network != networkmanager ]] || network_ours
     [[ -z $bluetooth ]] || switch_on bluetooth.service
-    ! installed power-profiles-daemon || switch_on power-profiles-daemon.service
+    # Omarchy keeps tlp and masks power-profiles-daemon (its package omarchy-power-profiles-daemon provides the name):
+    # the two fight over the same settings, so a masked unit or tlp/tuned leaves it as it is
+    ! installed power-profiles-daemon || installed tlp || installed tuned || [[ $(ctl is-enabled power-profiles-daemon.service 2> /dev/null || true) == masked ]] || switch_on power-profiles-daemon.service
     [[ $login == keep ]] || login_ours
     local target; target=$(ctl get-default)
     if [[ $target != graphical.target && -n $(login_now) ]]; then
