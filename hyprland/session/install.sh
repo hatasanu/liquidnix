@@ -22,8 +22,9 @@ for f in lock on-battery; do install -Dm755 "$here/$f" "$to/usr/share/liquidnix/
 for f in "$here"/units/*; do install -Dm644 "$f" "$to/usr/lib/systemd/user/${f##*/}"; done
 # These put icons into the bar for what its own symbols do
 for f in nm-applet blueman; do install -Dm644 "$here/not-here.conf" "$to/usr/lib/systemd/user/app-$(systemd-escape "$f")@autostart.service.d/liquidnix.conf"; done
-# Bars, notifications, wallpapers and the like of other setups (HyDE, Noctalia, plain Hyprland) are for every session if they are switched on. In ours our own do that
-for f in hyde-config hyde-ipc noctalia noctalia-shell waybar dunst mako swaync hypridle hyprpaper hyprpolkitagent hyprsunset; do install -Dm644 "$here/not-here.conf" "$to/usr/lib/systemd/user/$f.service.d/liquidnix.conf"; done
+# Bars, notifications, wallpapers and the like of other setups (HyDE, Noctalia, Omarchy, plain Hyprland) are for every session if they are switched on. In ours our own do that
+# (owed: Omarchy's wallpaper engine owe, wanted by graphical-session.target: its layer covered our wallpaper)
+for f in hyde-config hyde-ipc noctalia noctalia-shell waybar dunst mako swaync hypridle hyprpaper hyprpolkitagent hyprsunset owed; do install -Dm644 "$here/not-here.conf" "$to/usr/lib/systemd/user/$f.service.d/liquidnix.conf"; done
 install -Dm644 "$here/liquidnix.desktop" "$to/usr/share/wayland-sessions/liquidnix.desktop"
 for f in liquidnix-settings liquidnix-about liquidnix-finder liquidnix-welcome; do install -Dm644 "$here/$f.desktop" "$to/usr/share/applications/$f.desktop"; done
 # Handoff and AirDrop, where they were built: a release doesn't have them yet
