@@ -671,10 +671,12 @@ import() {
     local source=$1 new=$cache/apple status=0 more=; ! only_wallpapers || more=more-wallpapers
     if [[ -n $dry ]]; then note "would: take them out of $source and put them into $apple"; return; fi
     [[ -r $importer/import.py ]] || { note "$importer is missing: this LiquidNix is too old"; return 1; }
-    [[ $source != download ]] || source=$(python3 "$importer/import.py" --known | tail -1 | cut -f2)
+    # The system's Python, which has python-pillow: a python3 of mise, pyenv or asdf in front on PATH has not
+    local py=/usr/bin/python3; [[ -x $py ]] || py=python3
+    [[ $source != download ]] || source=$("$py" "$importer/import.py" --known | tail -1 | cut -f2)
     mkdir -p "$cache"; exec 8> "$cache/import.lock"; flock -n 8 || { note "this is running already"; return 1; }
     rm -rf "${new:?}" "${new:?}".half "${new:?}"-*     # of one that was killed
-    ICON=$importer/icon python3 "$importer/import.py" "$source" "$new" $more 2>&1 | tee -a "$log" | sed -u 's/^/  /' || true
+    ICON=$importer/icon "$py" "$importer/import.py" "$source" "$new" $more 2>&1 | tee -a "$log" | sed -u 's/^/  /' || true
     [[ -s $new/BUILD ]] || return 1
     if [[ -n $more ]]; then
         [[ -d $new/$more ]] || return 1
