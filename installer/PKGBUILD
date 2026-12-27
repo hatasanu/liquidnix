@@ -18,6 +18,10 @@ makedepends=(rust)
 
 # Nothing is left in ~/.cargo
 export CARGO_HOME=${srcdir:-$startdir/src}/cargo
+# The system's Rust (makedepends), never a version manager's shim in front on PATH (mise, asdf): with CARGO_HOME
+# above, mise installed its rust@stable into this build folder, and once the folder went, every shell said
+# "mise WARN missing: rust@stable" (Omarchy ships mise with rust = "stable")
+export PATH=/usr/bin:$PATH
 
 prepare() {
     cd liquidnix/hyprland/shell
